@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Disaster Detection</title>
+
+<style>
+
+body{
+background:#0f172a;
+font-family:Arial;
+color:white;
+text-align:center;
+padding-top:50px;
+}
+
+.box{
+width:700px;
+margin:auto;
+background:#1e293b;
+padding:30px;
+border-radius:15px;
+}
+
+h1{
+color:#38bdf8;
+}
+
+button{
+padding:12px 20px;
+background:#38bdf8;
+border:none;
+border-radius:8px;
+color:white;
+cursor:pointer;
+}
+
+.result{
+margin-top:25px;
+font-size:22px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>🌍 AI Disaster Detection System</h1>
+<div style="
+display:flex;
+justify-content:space-around;
+margin:20px 0;
+flex-wrap:wrap;
+">
+
+<div style="
+background:#0f172a;
+padding:15px;
+border-radius:10px;
+width:150px;
+margin:5px;
+">
+<h3>🔥 Fire</h3>
+<p>{{ fire_count }}</p>
+</div>
+
+<div style="
+background:#0f172a;
+padding:15px;
+border-radius:10px;
+width:150px;
+margin:5px;
+">
+<h3>🌊 Flood</h3>
+<p>{{ flood_count }}</p>
+</div>
+
+<div style="
+background:#0f172a;
+padding:15px;
+border-radius:10px;
+width:150px;
+margin:5px;
+">
+<h3>🌍 Earthquake</h3>
+<p>{{ earthquake_count }}</p>
+</div>
+
+<div style="
+background:#0f172a;
+padding:15px;
+border-radius:10px;
+width:150px;
+margin:5px;
+">
+<h3>✅ Normal</h3>
+<p>{{ normal_count }}</p>
+</div>
+
+</div>
+<form method="POST" enctype="multipart/form-data">
+<input
+type="text"
+name="location"
+placeholder="Enter Location (e.g. Dehradun)"
+style="
+width:80%;
+padding:10px;
+border-radius:8px;
+margin-bottom:10px;
+">
+<br><br>
+
+<input type="file"
+name="image">
+
+<br><br>
+
+<button type="submit">
+Analyze Image
+</button>
+
+</form>
+<hr style="margin:30px 0;">
+
+<h2 style="color:#38bdf8;">
+📝 Disaster Tweet Analyzer
+</h2>
+
+<form method="POST">
+
+<textarea
+name="tweet"
+rows="5"
+cols="60"
+placeholder="Enter disaster related tweet..."
+style="
+padding:10px;
+border-radius:10px;
+width:80%;
+resize:none;
+"></textarea>
+
+<br><br>
+
+<button type="submit">
+Analyze Text
+</button>
+
+</form>
+{% if prediction %}
+{% if filename %}
+
+<img
+src="{{ url_for('uploaded_file', filename=filename) }}"
+width="300"
+style="
+margin-top:20px;
+border-radius:10px;
+border:3px solid #38bdf8;
+">
+
+<br><br>
+
+{% endif %}
+
+
+<div class="result">
+
+<div class="result">
+
+<h2>
+Prediction : {{ prediction }}
+{% if location %}
+<h3 style="color:#38bdf8;">
+📍 Location : {{ location }}
+{% if detection_time %}
+<h3 style="color:#38bdf8;">
+🕒 Detection Time : {{ detection_time }}
+</h3>
+{% endif %}
+</h3>
+{% endif %}
+</h2>
+
+<h3>
+Confidence : {{ confidence }}%
+</h3>
+
+<h3 style="color:#38bdf8;">
+    {% if alert %}
+    <p>{{ alert }}</p>
+    {% endif %}
+</h3>
+
+{% if risk == "HIGH" %}
+<h3 style="color:red;">
+    Risk Level : HIGH
+</h3>
+{% endif %}
+
+{% if risk == "HIGH" %}
+<div style="
+background:#dc2626;
+color:white;
+padding:15px;
+border-radius:10px;
+margin-top:15px;
+font-weight:bold;
+width:80%;
+margin-left:auto;
+margin-right:auto;
+">
+🚨 EMERGENCY ALERT - Immediate Action Required
+</div>
+{% endif %}
+
+{% elif risk == "MEDIUM" %}
+<h3 style="color:orange;">
+    Risk Level : MEDIUM
+</h3>
+
+{% else %}
+<h3 style="color:green;">
+    Risk Level : LOW
+</h3>
+{% endif %}
+<h2 style="margin-top:25px;color:#38bdf8;">
+🔥 Disaster Severity
+</h2>
+
+<div style="
+width:80%;
+height:25px;
+background:#0f172a;
+border-radius:20px;
+margin:auto;
+overflow:hidden;
+">
+
+<div style="
+width:{{ confidence }}%;
+height:100%;
+background:red;
+">
+</div>
+
+</div>
+
+<h3>
+{{ confidence }}%
+</h3>
+<h2 style="margin-top:30px;color:#38bdf8;">
+    Model Scores
+</h2>
+
+<p>🌍 Earthquake : {{ scores.earthquake }}%</p>
+<p>🔥 Fire : {{ scores.fire }}%</p>
+<p>🌊 Flood : {{ scores.flood }}%</p>
+<p>✅ Normal : {{ scores.normal }}%</p>
+
+<h2 style="margin-top:30px;color:#38bdf8;">
+    <h2 style="margin-top:25px;color:#38bdf8;">
+🤖 AI Incident Summary
+</h2>
+
+<div style="
+background:#0f172a;
+padding:15px;
+border-radius:10px;
+width:80%;
+margin:auto;
+line-height:1.8;
+">
+{{ incident_summary }}
+</div>
+<h3 style="color:#38bdf8;margin-top:20px;">
+🛡 Safety Tips
+</h3>
+</h2>
+
+<div style="
+background:#0f172a;
+padding:15px;
+border-radius:10px;
+width:80%;
+margin:auto;
+text-align:left;
+">
+
+<ul style="line-height:2;">
+{% for tip in safety_tips %}
+<li>{{ tip }}</li>
+{% endfor %}
+</ul>
+
+</div>
+
+<hr style="margin-top:30px;">
+<h2 style="color:#38bdf8;">
+📈 Statistics
+</h2>
+<div style="
+background:#0f172a;
+padding:20px;
+border-radius:12px;
+width:80%;
+margin:auto;
+">
+
+
+<p>🔥 Fire : {{ fire_count }}</p>
+<p>🌊 Flood : {{ flood_count }}</p>
+<p>🌍 Earthquake : {{ earthquake_count }}</p>
+<p>✅ Normal : {{ normal_count }}</p>
+</div>
+
+<hr style="margin-top:20px;">
+
+📊 Analysis History
+</h2>
+
+<table style="
+width:90%;
+margin:auto;
+border-collapse:collapse;
+color:white;
+">
+
+<tr>
+<th style="padding:10px;">Time</th>
+<th style="padding:10px;">Prediction</th>
+<th style="padding:10px;">Confidence</th>
+<th style="padding:10px;">Risk</th>
+</tr>
+
+{% for item in history %}
+<tr>
+<td style="padding:8px;">{{ item.time }}</td>
+<td style="padding:8px;">{{ item.prediction }}</td>
+<td style="padding:8px;">{{ item.confidence }}%</td>
+<td style="padding:8px;">{{ item.risk }}</td>
+</tr>
+{% endfor %}
+
+</table>
+<br><br>
+<h2 style="margin-top:30px;color:#38bdf8;">
+🚑 Emergency Contacts
+</h2>
+<div>
+   🚓 Police : 100
+   🔥 Fire Brigade : 101
+   🚑 Ambulance : 102
+   🆘 National Emergency : 112
+</div>
+
+<br>
+
+<a href="/download_report">
+    <button>
+        📄 Download Report PDF
+    </button>
+</a>
+
+<div style="
+background:#0f172a;
+padding:15px;
+border-radius:10px;
+width:80%;
+margin:auto;
+line-height:2;
+">
+
+
+
+</div>
+
+<hr style="margin-top:30px;">
+
+{% if text_result %}
+
+<h2 style="color:#38bdf8;">
+📋 Tweet Analysis Result
+</h2>
+
+<h2>
+{{ text_result }}
+</h2>
+
+<h3>
+Confidence : {{ text_confidence }}%
+</h3>
+
+{% endif %}
