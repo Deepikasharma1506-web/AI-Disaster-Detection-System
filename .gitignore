@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+uploads/
+dataset/
+disaster_text_dataset/
+
+*.zip
+*.pdf
+*.pyc
